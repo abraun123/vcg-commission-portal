@@ -153,7 +153,8 @@
 
     /* custom-domain static app: VCG logo, mobile polish, install banner */
     html { -webkit-text-size-adjust: 100%; }
-    body { overflow-x: hidden; padding-bottom: env(safe-area-inset-bottom); }
+    body { overflow-x: hidden; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+    main { flex: 1 0 auto; width: 100%; }
     header { background: #fff; color: var(--navy); border-bottom: 3px solid var(--navy); padding: 10px 20px; padding-top: calc(10px + env(safe-area-inset-top)); }
     .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .brand-logo { display: block; height: 58px; width: auto; max-width: 46vw; object-fit: contain; }
@@ -169,8 +170,8 @@
     .install-banner .ib-actions { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
     .install-banner .ib-install { background: var(--navy); color: #fff; padding: 7px 12px; font-size: 13px; }
     .install-banner .ib-close { background: none; border: none; color: #0f2942; font-size: 22px; line-height: 1; padding: 2px 8px; }
-    .site-foot { text-align: center; padding: 10px 16px 24px; }
-    .site-foot img { height: 46px; width: auto; max-width: 70vw; object-fit: contain; opacity: .95; }
+    .site-foot { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid #dde3ee; background: #fff; color: var(--muted); font-size: 13px; font-weight: 500; }
+    .site-foot img { height: 28px; width: auto; max-width: 40vw; object-fit: contain; opacity: .95; }
     img { max-width: 100%; }
     @media (max-width: 640px) {
       header { padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top)); gap: 8px; }
@@ -398,7 +399,7 @@
     </div>
   </main>
 
-  <footer class="site-foot"><img src="vcg-logo.png" alt="Virtual Cloud Group"></footer>
+  <footer class="site-foot"><img src="vcg-logo.png" alt="Virtual Cloud Group"><span>Powered by VCG 2026</span></footer>
 
   <script src="pdf-lib.min.js" defer></script>
   <script>

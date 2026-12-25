@@ -1,5 +1,5 @@
 /* VCG Commissions service worker: caches the app shell only. API calls (POST to Apps Script) are never cached. */
-var CACHE = 'vcg-commissions-shell-v1';
+var CACHE = 'vcg-commissions-shell-v2';
 var SHELL = [
   './',
   './index.html',

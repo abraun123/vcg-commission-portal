@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Virtual Cloud Group Commission Portal">
+  <meta name="theme-color" content="#0f2942">
+  <meta name="application-name" content="VCG Commissions">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="VCG Portal">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <title>VCG Commissions</title>
+  <style>
+    :root { --navy: #1f3864; --navy-dark: #16294a; --line: #d9dee8; --muted: #5b6577; --bg: #f4f6fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: #1d2433; }
+    header { background: var(--navy); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    header h1 { font-size: 18px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+    .who { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .who span { opacity: .9; word-break: break-all; }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 22px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    .auth { max-width: 420px; margin: 40px auto 0; }
+    .auth h2 { margin: 0 0 6px; color: var(--navy); font-size: 20px; }
+    .auth p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input, select { width: 100%; padding: 11px 12px; font-size: 16px; border: 1px solid #b9c1d1; border-radius: 8px; background: #fff; }
+    input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+    #codeInput { letter-spacing: 6px; text-align: center; font-size: 22px; }
+    button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid transparent; padding: 11px 16px; font-weight: 600; }
+    button:disabled { opacity: .6; cursor: default; }
+    .btn-primary { background: var(--navy); color: #fff; width: 100%; margin-top: 14px; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-dark); }
+    .btn-link { background: none; color: var(--navy); padding: 8px 4px; text-decoration: underline; }
+    .btn-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); padding: 6px 12px; font-size: 13px; }
+    .links { display: flex; justify-content: space-between; margin-top: 8px; }
+    .msg { margin-top: 12px; font-size: 14px; min-height: 18px; }
+    .msg.error { color: #b3261e; }
+    .msg.info { color: var(--muted); }
+    .hidden { display: none !important; }
+    .loading { text-align: center; color: var(--muted); padding: 40px 0; }
+    .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .dash-head h2 { margin: 0; color: var(--navy); font-size: 20px; }
+    .dash-head .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .filter { min-width: 220px; }
+    .filter label { margin-bottom: 4px; }
+    .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .total { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--navy); border-radius: 10px; padding: 14px 16px; }
+    .total .lbl { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .total .val { font-size: 26px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    section.block { margin-bottom: 22px; }
+    section.block h3 { font-size: 16px; color: var(--navy); margin: 0 0 10px; }
+    .table-wrap { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: var(--navy); color: #fff; text-align: left; padding: 10px 12px; font-weight: 600; white-space: nowrap; }
+    td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    tbody tr:nth-child(even) td { background: #f8f9fc; }
+    .empty { padding: 18px; color: var(--muted); text-align: center; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e8ecf4; color: var(--navy); }
+    .pill.paid { background: #e3f3e8; color: #1e6b3a; }
+    .pill.owed { background: #fff3d6; color: #8a5a00; }
+    .pill.partial { background: #fef3c7; color: #92400e; }
+    .deal-cards { display: none; }
+    .deal-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .deal-card .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .deal-card .client { font-weight: 700; color: var(--navy); }
+    .deal-card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+    .deal-card dt { color: var(--muted); }
+    .deal-card dd { margin: 0; text-align: right; }
+    @media (max-width: 640px) {
+      .totals { grid-template-columns: 1fr; }
+      .total .val { font-size: 22px; }
+      .deals-table { display: none; }
+      .deal-cards { display: block; }
+      header h1 { font-size: 16px; }
+    }
+    /* editor editing */
+    .btn-small { background: var(--navy); color: #fff; padding: 6px 12px; font-size: 13px; }
+    .btn-small:hover:not(:disabled) { background: var(--navy-dark); }
+    .btn-ghost { background: #fff; color: var(--navy); border-color: #b9c1d1; padding: 6px 12px; font-size: 13px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .sec-head h3 { margin: 0; }
+    td.editable { cursor: pointer; }
+    td.editable:hover { box-shadow: inset 0 0 0 2px #c5d0e6; }
+    td.editing { padding: 4px 6px; }
+    td.editing input, td.editing select { padding: 6px 8px; font-size: 14px; min-width: 110px; }
+    td.ro, .ro-note { color: var(--muted); }
+    td.actions { white-space: nowrap; }
+    .card-actions { margin-top: 10px; text-align: right; }
+    /* v9: Download PDF + rep notes */
+    .dash-controls { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+    .btn-pdf { background: #fff; color: var(--navy); border-color: var(--navy); padding: 8px 14px; font-size: 13px; white-space: nowrap; }
+    .btn-pdf:hover:not(:disabled) { background: #eef2f9; }
+    .note-edit { background: none; border: none; color: var(--navy); padding: 0 0 0 6px; font-size: 12px; font-weight: 600; text-decoration: underline; white-space: nowrap; }
+    .note-text { white-space: pre-wrap; }
+    textarea { width: 100%; min-height: 120px; padding: 10px 12px; font: inherit; font-size: 15px; border: 1px solid #b9c1d1; border-radius: 8px; resize: vertical; }
+    textarea:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+    /* v10 */
+    .req-star { color: #b3261e; font-weight: 700; }
+    .field-hint { font-size: 12px; color: #b3261e; margin-top: 4px; }
+    /* v9: preview as salesperson */
+    .preview-banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff7e0; border: 1px solid #f0c36d; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+    .preview-banner .pv-text { font-weight: 700; color: #7a4b00; margin-right: auto; }
+    .preview-banner select { width: auto; min-width: 180px; padding: 6px 10px; font-size: 14px; }
+    .preview-banner label { margin: 0; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: flex; align-items: flex-start; justify-content: center; padding: 30px 12px; overflow-y: auto; z-index: 50; }
+    .modal { background: #fff; border-radius: 10px; width: 100%; max-width: 640px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+    .modal h3 { margin: 0 0 14px; color: var(--navy); font-size: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid input, .form-grid select { padding: 9px 10px; font-size: 15px; }
+    .ro-box { background: #f4f6fa; border: 1px dashed #b9c1d1; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+    .ro-box b { color: #1d2433; font-weight: 600; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .modal-actions .btn-primary { width: auto; margin-top: 0; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    /* v11: salesperson breakdown pie chart (editor view only) */
+    .summary-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    .summary-table { min-width: 0; }
+    .summary-table h3 { font-size: 16px; color: var(--navy); margin: 0 0 10px; }
+    .pie-card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    .pie-head { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .pie-head h3 { margin: 0; font-size: 16px; color: var(--navy); }
+    .pie-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pie-pill { background: #f1f4f9; color: var(--navy); border: 1px solid #d5dcea; border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600; }
+    .pie-pill:hover { background: #e6ebf5; }
+    .pie-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .pie-body { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding: 4px 8px; }
+    .pie-svg-wrap { flex: 0 0 auto; width: 230px; margin: 0 auto; }
+    .pie-svg-wrap svg { display: block; width: 100%; height: auto; }
+    .pie-slice { cursor: pointer; transition: opacity .15s, transform .15s; transform-origin: 110px 110px; }
+    .pie-slice.dim { opacity: .35; }
+    .pie-slice.hot { transform: scale(1.04); }
+    .pie-legend { flex: 1 1 320px; min-width: 260px; display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; }
+    .pie-leg { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; align-items: center; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; border: 1px solid transparent; }
+    .pie-leg:hover, .pie-leg.hot { background: #f4f6fa; }
+    .pie-leg.sel { background: #eef2f9; border-color: #c5d0e6; font-weight: 600; }
+    .pie-leg.dim { opacity: .5; }
+    .pie-sw { width: 12px; height: 12px; border-radius: 3px; }
+    .pie-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pie-amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pie-pct { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 46px; text-align: right; }
+    .pie-tip { position: absolute; z-index: 5; pointer-events: none; background: #16294a; color: #fff; border-radius: 8px; padding: 7px 10px; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0,0,0,.2); max-width: 240px; }
+    .pie-tip b { font-size: 13px; }
+    .pie-empty { padding: 30px 10px; text-align: center; color: var(--muted); font-size: 14px; width: 100%; }
+    .pie-foot { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    @media (max-width: 980px) { .summary-layout { grid-template-columns: 1fr; } }
+
+    /* custom-domain static app: VCG logo, mobile polish, install banner */
+    html { -webkit-text-size-adjust: 100%; }
+    body { overflow-x: hidden; padding-bottom: env(safe-area-inset-bottom); }
+    header { background: #fff; color: var(--navy); border-bottom: 3px solid var(--navy); padding: 10px 20px; padding-top: calc(10px + env(safe-area-inset-top)); }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand-logo { display: block; height: 58px; width: auto; max-width: 46vw; object-fit: contain; }
+    .brand-title { font-size: 18px; font-weight: 600; color: var(--navy); letter-spacing: .2px; white-space: nowrap; }
+    header .btn-outline { color: var(--navy); border-color: var(--navy); }
+    .who span { color: var(--muted); opacity: 1; }
+    .auth-logo { display: block; width: 210px; max-width: 80%; height: auto; margin: 0 auto 16px; }
+    .preview-banner .pv-logo { display: block; height: 44px; width: auto; flex: 0 0 auto; }
+    .install-banner { background: #eaf3fb; border-bottom: 1px solid #c5d8ea; color: #0f2942; font-size: 14px; }
+    .install-banner .ib-inner { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 10px; align-items: flex-start; }
+    .install-banner .ib-text { flex: 1 1 auto; min-width: 0; line-height: 1.45; }
+    .install-banner .ib-text b { display: block; margin-bottom: 2px; }
+    .install-banner .ib-actions { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+    .install-banner .ib-install { background: var(--navy); color: #fff; padding: 7px 12px; font-size: 13px; }
+    .install-banner .ib-close { background: none; border: none; color: #0f2942; font-size: 22px; line-height: 1; padding: 2px 8px; }
+    .site-foot { text-align: center; padding: 10px 16px 24px; }
+    .site-foot img { height: 46px; width: auto; max-width: 70vw; object-fit: contain; opacity: .95; }
+    img { max-width: 100%; }
+    @media (max-width: 640px) {
+      header { padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top)); gap: 8px; }
+      .brand { gap: 10px; }
+      .brand-logo { height: 46px; max-width: 42vw; }
+      .brand-title { font-size: 15px; }
+      header .btn-outline { padding: 7px 10px; }
+      main { padding: 14px 12px 30px; }
+      .card.auth { margin-top: 14px; padding: 18px 16px; }
+      .auth-logo { width: 180px; }
+      .totals { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .total { padding: 10px 8px; }
+      .total .lbl { font-size: 11px; }
+      .total .val { font-size: 17px; }
+      .dash-controls { width: 100%; }
+      .dash-controls .filter { flex: 1 1 100%; min-width: 0; }
+      .dash-controls .btn-pdf { flex: 1 1 auto; padding: 10px 12px; }
+      .preview-banner { gap: 8px; padding: 10px; }
+      .preview-banner .pv-text { flex: 1 1 60%; margin-right: 0; }
+      .preview-banner select { min-width: 0; flex: 1 1 140px; }
+      .pie-legend { min-width: 0; flex-basis: 100%; }
+      .pie-body { gap: 12px; padding: 4px 0; }
+      .install-banner .ib-inner { padding: 10px 12px; }
+      button, .btn-small, .btn-pdf { min-height: 40px; }
+    }
+    @media (max-width: 360px) {
+      .brand-title { display: none; }
+      .totals { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="install-banner hidden" id="installBanner" role="region" aria-label="Add to Home Screen">
+    <div class="ib-inner">
+      <div class="ib-text">
+        <b>Add VCG Commissions to your home screen</b>
+        <span id="installIos">iPhone (Safari): tap the Share button, then tap &ldquo;Add to Home Screen&rdquo;.</span>
+        <span id="installAndroid">Android (Chrome): tap the three-dot menu, then tap &ldquo;Install app&rdquo; or &ldquo;Add to Home screen&rdquo;.</span>
+      </div>
+      <div class="ib-actions">
+        <button class="ib-install hidden" id="installBtn" type="button">Install</button>
+        <button class="ib-close" id="installClose" type="button" aria-label="Dismiss">&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <img class="brand-logo" src="vcg-logo.png" alt="Virtual Cloud Group">
+      <span class="brand-title">Commissions</span>
+    </div>
+    <div class="who hidden" id="who">
+      <span id="whoEmail"></span>
+      <button class="btn-outline" id="signOutBtn" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="loading" id="bootLoading">Loading&hellip;</div>
+
+    <!-- Email entry -->
+    <div class="card auth hidden" id="emailScreen">
+      <img class="auth-logo" src="vcg-logo.png" alt="Virtual Cloud Group">
+      <h2>Sign in</h2>
+      <p>Enter your email and we&#39;ll send you a 6-digit sign-in code.</p>
+      <form id="emailForm" novalidate>
+        <label for="emailInput">Email</label>
+        <input id="emailInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        <button class="btn-primary" id="emailBtn" type="submit">Send code</button>
+      </form>
+      <div class="msg" id="emailMsg"></div>
+    </div>
+
+    <!-- Code entry -->
+    <div class="card auth hidden" id="codeScreen">
+      <img class="auth-logo" src="vcg-logo.png" alt="Virtual Cloud Group">
+      <h2>Enter your code</h2>
+      <p id="codeIntro"></p>
+      <form id="codeForm" novalidate>
+        <label for="codeInput">6-digit code</label>
+        <input id="codeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+        <button class="btn-primary" id="codeBtn" type="submit">Sign in</button>
+      </form>
+      <div class="links">
+        <button class="btn-link" id="resendBtn" type="button">Resend code</button>
+        <button class="btn-link" id="changeEmailBtn" type="button">Use a different email</button>
+      </div>
+      <div class="msg" id="codeMsg"></div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="hidden" id="dashScreen">
+      <div class="preview-banner hidden" id="previewBanner">
+        <img class="pv-logo" src="vcg-logo.png" alt="Virtual Cloud Group">
+        <div class="pv-text" id="previewText"></div>
+        <label for="previewRepSelect">Switch salesperson</label>
+        <select id="previewRepSelect"></select>
+        <button class="btn-small" id="previewBackBtn" type="button">Back to editor view</button>
+      </div>
+      <div class="dash-head">
+        <div>
+          <h2 id="dashTitle">My Commissions</h2>
+          <div class="sub" id="dashSub"></div>
+        </div>
+        <div class="dash-controls">
+          <div class="filter hidden" id="repFilterWrap">
+            <label for="repFilter">Salesperson</label>
+            <select id="repFilter"></select>
+          </div>
+          <button class="btn-pdf hidden" id="previewBtn" type="button">Preview as salesperson</button>
+          <button class="btn-pdf" id="pdfBtn" type="button">Download PDF</button>
+        </div>
+      </div>
+
+      <div class="totals">
+        <div class="total"><div class="lbl" id="owedLabel">Owed to you</div><div class="val" id="owedVal">$0.00</div></div>
+        <div class="total"><div class="lbl">Paid</div><div class="val" id="paidVal">$0.00</div></div>
+        <div class="total"><div class="lbl" id="pendingLabel">Pending</div><div class="val" id="pendingVal">$0.00</div></div>
+      </div>
+
+      <section class="block hidden" id="repSummaryBlock">
+        <div class="summary-layout">
+          <div class="pie-card" id="pieCard">
+            <div class="pie-head">
+              <h3>Salesperson breakdown</h3>
+              <div class="pie-pills" id="piePills" role="tablist" aria-label="Chart metric">
+                <button type="button" class="pie-pill active" data-pie-metric="commission" role="tab" aria-selected="true">Total Commission</button>
+                <button type="button" class="pie-pill" data-pie-metric="revenue" role="tab" aria-selected="false">Client Revenue</button>
+                <button type="button" class="pie-pill" data-pie-metric="deals" role="tab" aria-selected="false">Deals</button>
+                <button type="button" class="pie-pill" data-pie-metric="owed" role="tab" aria-selected="false">Still Owed</button>
+              </div>
+            </div>
+            <div class="pie-body" id="pieBody">
+              <div class="pie-svg-wrap" id="pieSvgWrap"></div>
+              <div class="pie-legend" id="pieLegend"></div>
+            </div>
+            <div class="pie-tip hidden" id="pieTip" role="status"></div>
+            <div class="pie-foot" id="pieFoot">Click a slice or name to filter the dashboard to that salesperson.</div>
+          </div>
+          <div class="summary-table">
+            <h3>Summary by salesperson</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Salesperson</th><th>Email</th><th>Active</th><th class="num">Deals</th><th class="num">Owed</th><th class="num">Paid</th><th class="num">Total Commission</th><th class="num">Commission Paid to Agent</th><th class="num">Still Owed to Agent</th></tr></thead>
+                <tbody id="repSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="sec-head"><h3 id="dealsTitle">Your deals</h3><button class="btn-small hidden" id="addDealBtn" type="button">Add deal</button></div>
+        <div class="table-wrap deals-table">
+          <table>
+            <thead><tr id="dealsHead"></tr></thead>
+            <tbody id="dealsBody"></tbody>
+          </table>
+        </div>
+        <div class="deal-cards" id="dealCards"></div>
+      </section>
+
+      <section class="block hidden" id="spBlock">
+        <div class="sec-head"><h3>Salespeople</h3><button class="btn-small" id="addSpBtn" type="button">Add salesperson</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Salesperson Name</th><th>Email</th><th>Phone</th><th>Active</th><th>Notes</th><th>Their Sheet (auto)</th><th>Shared With (auto)</th><th></th></tr></thead>
+            <tbody id="spBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block hidden" id="clientsBlock">
+        <div class="sec-head"><h3>Clients</h3><button class="btn-small" id="addClientBtn" type="button">Add client</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Client Name</th><th>Contact Person</th><th>Email</th><th>Phone</th><th class="num">Users</th><th class="num">Price per User</th><th>Notes</th><th class="num">Users &times; Price (auto)</th><th class="num">Yearly Total (&times; 12) (auto)</th><th class="num">My Cost</th><th class="num">My Profit (auto)</th><th></th></tr></thead>
+            <tbody id="clientsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block hidden" id="tiersBlock">
+        <h3>Commission tiers</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr id="tiersHead"><th>Tier</th><th class="num">Min Users</th><th class="num">Max Users</th><th>Rate Type</th><th class="num">Rate</th></tr></thead>
+            <tbody id="tiersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="msg" id="dashMsg"></div>
+    </div>
+
+    <!-- Rep notes (reps only: Notes is the only field a salesperson can change) -->
+    <div class="modal-bg hidden" id="noteModal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+        <h3 id="noteTitle">Notes</h3>
+        <form id="noteForm" novalidate>
+          <label for="noteInput" id="noteLabel">Notes</label>
+          <textarea id="noteInput" maxlength="2000"></textarea>
+          <div class="msg error" id="noteMsg"></div>
+          <div class="modal-actions">
+            <button class="btn-ghost" id="noteCancel" type="button">Cancel</button>
+            <button class="btn-primary" id="noteSave" type="submit">Save note</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Editor edit form -->
+    <div class="modal-bg hidden" id="editModal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+        <h3 id="editTitle">Edit</h3>
+        <form id="editForm" novalidate>
+          <div class="form-grid" id="editFields"></div>
+          <div class="msg error" id="editMsg"></div>
+          <div class="modal-actions">
+            <button class="btn-ghost" id="editCancel" type="button">Cancel</button>
+            <button class="btn-primary" id="editSave" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-foot"><img src="vcg-logo.png" alt="Virtual Cloud Group"></footer>
+
+  <script src="pdf-lib.min.js" defer></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var TOKEN_KEY = 'vcgPortalToken';
+      var EMAIL_KEY = 'vcgPortalEmail';
+      var memoryStore = {};
+      var state = { token: null, email: '', pendingEmail: '', data: null };
+
+      // localStorage with an in-memory fallback (e.g. when storage is blocked inside a frame).
+      var store = {
+        get: function (k) {
+          try { var v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
+          return Object.prototype.hasOwnProperty.call(memoryStore, k) ? memoryStore[k] : null;
+        },
+        set: function (k, v) {
+          memoryStore[k] = v;
+          try { window.localStorage.setItem(k, v); } catch (e) {}
+        },
+        remove: function (k) {
+          delete memoryStore[k];
+          try { window.localStorage.removeItem(k); } catch (e) {}
+        }
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function show(id, on) { $(id).classList.toggle('hidden', !on); }
+
+      function esc(v) {
+        return String(v === null || v === undefined ? '' : v)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function money(v) {
+        var n = Number(v);
+        if (v === '' || v === null || v === undefined || !isFinite(n)) return '';
+        return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+      }
+
+      function num(v) {
+        var n = Number(v);
+        if (v === '' || v === null || v === undefined || !isFinite(n)) return esc(v);
+        return n.toLocaleString('en-US');
+      }
+
+      function setMsg(id, text, kind) {
+        var el = $(id);
+        el.textContent = text || '';
+        el.className = 'msg' + (text ? ' ' + (kind || 'info') : '');
+      }
+
+      function showScreen(name) {
+        show('bootLoading', name === 'boot');
+        show('emailScreen', name === 'email');
+        show('codeScreen', name === 'code');
+        show('dashScreen', name === 'dash');
+        show('who', name === 'dash');
+      }
+
+      // Standalone static app: calls the Apps Script JSON API directly (CORS enabled).
+      var API_URL = 'https://script.google.com/macros/s/AKfycbzL6UB42bOCIswF44mHa_AFz9FShOqdYuJ028383bTgieP7CA2H__mha-ujBunROfG7iA/exec';
+
+      function callApi(action) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, args: args }),
+          redirect: 'follow'
+        }).then(function (resp) {
+          if (!resp.ok) throw new Error('Server returned ' + resp.status);
+          return resp.text();
+        }).then(function (text) {
+          var data;
+          try { data = JSON.parse(text); } catch (e) { throw new Error('Unexpected response from the server'); }
+          if (data && data.ok === false && data.error && !data.message && data.error !== 'signin') {
+            throw new Error(data.error);
+          }
+          return data;
+        });
+      }
+
+      function call(fn, args) {
+        return callApi.apply(null, [fn].concat(args || []));
+      }
+
+      function errText(err) {
+        return 'Something went wrong. Please try again.' + (err && err.message ? ' (' + err.message + ')' : '');
+      }
+
+      // ---------- sign-in screens ----------
+
+      function goEmail(message, kind) {
+        state.token = null;
+        state.previewRep = null;
+        store.remove(TOKEN_KEY);
+        showScreen('email');
+        setMsg('emailMsg', message || '', kind);
+        $('emailInput').value = state.pendingEmail || store.get(EMAIL_KEY) || '';
+        setTimeout(function () { $('emailInput').focus(); }, 50);
+      }
+
+      function goCode(message, kind) {
+        showScreen('code');
+        $('codeIntro').textContent = 'We sent a code to ' + state.pendingEmail + ' if that email is registered. Enter it below.';
+        $('codeInput').value = '';
+        setMsg('codeMsg', message || '', kind);
+        setTimeout(function () { $('codeInput').focus(); }, 50);
+      }
+
+      function requestCode(email, btn, msgId, onSent) {
+        btn.disabled = true;
+        setMsg(msgId, 'Sending code\u2026', 'info');
+        call('portalRequestCode', [email]).then(function (res) {
+          btn.disabled = false;
+          onSent(res && res.message ? res.message : 'If that email is registered, we sent a 6-digit sign-in code.');
+        }).catch(function (err) {
+          btn.disabled = false;
+          setMsg(msgId, errText(err), 'error');
+        });
+      }
+
+      $('emailForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var email = $('emailInput').value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setMsg('emailMsg', 'Please enter a valid email address.', 'error');
+          return;
+        }
+        state.pendingEmail = email;
+        requestCode(email, $('emailBtn'), 'emailMsg', function () { goCode(); });
+      });
+
+      $('codeForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var code = $('codeInput').value.replace(/\s+/g, '');
+        if (!/^\d{6}$/.test(code)) {
+          setMsg('codeMsg', 'Enter the 6-digit code from the email.', 'error');
+          return;
+        }
+        $('codeBtn').disabled = true;
+        setMsg('codeMsg', 'Checking\u2026', 'info');
+        call('portalVerify', [state.pendingEmail, code]).then(function (res) {
+          $('codeBtn').disabled = false;
+          if (res && res.ok && res.token) {
+            state.token = res.token;
+            state.email = res.email || state.pendingEmail;
+            store.set(TOKEN_KEY, res.token);
+            store.set(EMAIL_KEY, state.email);
+            loadDashboard();
+          } else {
+            setMsg('codeMsg', (res && res.message) || 'That code is not valid or has expired.', 'error');
+          }
+        }).catch(function (err) {
+          $('codeBtn').disabled = false;
+          setMsg('codeMsg', errText(err), 'error');
+        });
+      });
+
+      $('resendBtn').addEventListener('click', function () {
+        requestCode(state.pendingEmail, $('resendBtn'), 'codeMsg', function (m) {
+          setMsg('codeMsg', m, 'info');
+        });
+      });
+
+      $('changeEmailBtn').addEventListener('click', function () { goEmail(); });
+
+      $('signOutBtn').addEventListener('click', function () {
+        var t = state.token;
+        state.token = null;
+        state.data = null;
+        store.remove(TOKEN_KEY);
+        goEmail('You have been signed out.', 'info');
+        if (t) call('portalSignOut', [t]).catch(function () {});
+      });
+
+      // ---------- dashboard ----------
+
+      function loadDashboard() {
+        showScreen('boot');
+        call('portalGetData', [state.token]).then(function (data) {
+          if (!data || data.error === 'signin') {
+            goEmail('Your session has ended. Please sign in again.', 'info');
+            return;
+          }
+          state.data = data;
+          state.email = data.email || state.email;
+          renderDashboard();
+          showScreen('dash');
+          loadEditData();
+        }).catch(function (err) {
+          showScreen('dash');
+          setMsg('dashMsg', errText(err), 'error');
+        });
+      }
+
+      function statusPill(s) {
+        var cls = String(s).toLowerCase();
+        cls = cls === 'paid' ? ' paid' : cls === 'owed' ? ' owed' : (cls === 'partially paid' || cls === 'partial') ? ' partial' : '';
+        return s ? '<span class="pill' + cls + '">' + esc(s) + '</span>' : '';
+      }
+
+      // v7: Owed = Still Owed to Agent (sum of R), Paid = Commission Paid to Agent (sum of Q),
+      // 3rd card = Total Commission (sum of Commission Owed, I), so Paid + Owed = Total Commission.
+      // The Status dropdown is never used for these totals. Editors see Owed / Paid / Total Commission;
+      // reps keep their sheet labels: Commission Owed / Paid to Agent / Still Owed to You.
+      function setTotals(t, isEditor) {
+        t = t || {};
+        if (isEditor) {
+          $('owedLabel').textContent = 'Owed';
+          $('owedVal').textContent = money(t.owed) || '$0.00';
+          $('paidVal').textContent = money(t.paid) || '$0.00';
+          $('pendingVal').textContent = money(t.commissionOwed != null ? t.commissionOwed : t.pending) || '$0.00';
+        } else {
+          $('owedLabel').textContent = 'Commission Owed';
+          $('owedVal').textContent = money(t.commissionOwed) || '$0.00';
+          $('paidVal').textContent = money(t.paidToAgent) || '$0.00';
+          $('pendingVal').textContent = money(t.stillOwed) || '$0.00';
+        }
+        var labels = document.querySelectorAll('.totals .total .lbl');
+        if (labels.length >= 3) {
+          labels[1].textContent = isEditor ? 'Paid' : 'Paid to Agent';
+          labels[2].textContent = isEditor ? 'Total Commission' : 'Still Owed to You';
+        }
+      }
+
+      var DEAL_COLS = [
+        { key: 'date', label: 'Date Client Paid' },
+        { key: 'client', label: 'Client' },
+        { key: 'users', label: 'Users', num: true },
+        { key: 'amountPaid', label: 'Amount Client Paid', money: true },
+        { key: 'commission', label: 'Commission Owed', money: true },
+        { key: 'status', label: 'Status', status: true },
+        { key: 'datePaid', label: 'Date Paid', date: true },
+        { key: 'notes', label: 'Notes' },
+        { key: 'paidToAgent', label: 'Commission Paid to Agent', money: true },
+        { key: 'stillOwed', label: 'Still Owed to Agent', money: true }
+      ];
+
+      function cellHtml(col, d) {
+        var v = d[col.key];
+        if (col.status) return statusPill(v);
+        if (col.money) return esc(money(v));
+        if (col.num) return num(v);
+        return esc(v);
+      }
+
+      // v9: for reps, the Notes cell shows the note plus a small Edit / + Add note button (nothing else is editable).
+      function repNoteHtml(d) {
+        var txt = d.notes ? '<span class="note-text">' + esc(d.notes) + '</span>' : '';
+        if (d.row == null) return txt;
+        return txt + '<button class="note-edit" type="button" data-rep-note="' + esc(d.row) + '">' +
+          (d.notes ? 'Edit' : '+ Add note') + '</button>';
+      }
+
+      function renderDeals(deals, isEditor) {
+        var cols = DEAL_COLS.slice();
+        if (isEditor) cols.splice(2, 0, { key: 'salesperson', label: 'Salesperson' });
+        if (!isEditor) {
+          // v10: salespeople (and editor "Preview as salesperson") never see how much the client paid.
+          cols = cols.filter(function (c) { return c.key !== 'amountPaid'; });
+          cols.forEach(function (c) {
+            if (c.key === 'datePaid') c.label = 'Date Paid to You';
+            if (c.key === 'stillOwed') c.label = 'Still Owed to You';
+          });
+        }
+        function dealCell(c, d) {
+          if (!isEditor && c.key === 'notes') return repNoteHtml(d);
+          return cellHtml(c, d);
+        }
+
+        $('dealsHead').innerHTML = cols.map(function (c) {
+          return '<th' + (c.num || c.money ? ' class="num"' : '') + '>' + esc(c.label) + '</th>';
+        }).join('');
+
+        if (!deals.length) {
+          $('dealsBody').innerHTML = '<tr><td class="empty" colspan="' + cols.length + '">No deals yet.</td></tr>';
+          $('dealCards').innerHTML = '<div class="empty">No deals yet.</div>';
+          return;
+        }
+
+        $('dealsBody').innerHTML = deals.map(function (d) {
+          return '<tr>' + cols.map(function (c) {
+            return '<td' + (c.num || c.money ? ' class="num"' : '') + '>' + dealCell(c, d) + '</td>';
+          }).join('') + '</tr>';
+        }).join('');
+
+        $('dealCards').innerHTML = deals.map(function (d) {
+          var rows = cols.filter(function (c) { return c.key !== 'client' && c.key !== 'status'; })
+            .map(function (c) { return '<dt>' + esc(c.label) + '</dt><dd>' + (dealCell(c, d) || '&mdash;') + '</dd>'; }).join('');
+          return '<div class="deal-card"><div class="top"><span class="client">' + (esc(d.client) || '&mdash;') + '</span>' +
+            statusPill(d.status) + '</div><dl>' + rows + '</dl></div>';
+        }).join('');
+      }
+
+      // v9: editor "Preview as salesperson"
+      function inPreview() { return !!(state.data && state.data.role === 'editor' && state.previewRep); }
+
+      function previewRepNames() {
+        return ((state.data && state.data.reps) || []).map(function (r) { return r.name; }).filter(function (n) { return !!n; });
+      }
+
+      function previewTotals(deals) {
+        var t = { commissionOwed: 0, paidToAgent: 0, stillOwed: 0 };
+        deals.forEach(function (x) {
+          t.commissionOwed += Number(x.commission) || 0;
+          t.paidToAgent += Number(x.paidToAgent) || 0;
+          t.stillOwed += Number(x.stillOwed) || 0;
+        });
+        return t;
+      }
+
+      function renderPreview() {
+        var d = state.data;
+        var name = state.previewRep;
+        var names = previewRepNames();
+        if (names.indexOf(name) < 0 && names.length) { name = names[0]; state.previewRep = name; }
+        $('whoEmail').textContent = state.email + ' (editor)';
+        $('dashSub').textContent = d.updated ? 'Updated ' + d.updated : '';
+        $('previewText').textContent = 'Previewing as ' + name + ' (read-only salesperson view)';
+        $('previewRepSelect').innerHTML = names.map(function (n) {
+          return '<option value="' + esc(n) + '"' + (n === name ? ' selected' : '') + '>' + esc(n) + '</option>';
+        }).join('');
+        show('previewBanner', true);
+        show('previewBtn', false);
+        show('repFilterWrap', false);
+        show('repSummaryBlock', false);
+        show('tiersBlock', false);
+        show('addDealBtn', false);
+        show('spBlock', false);
+        show('clientsBlock', false);
+        $('dashTitle').textContent = 'My Commissions \u2013 ' + name;
+        $('dealsTitle').textContent = 'Your deals';
+        var deals = (d.deals || []).filter(function (x) { return x.salesperson === name; });
+        setTotals(previewTotals(deals), false);
+        renderDeals(deals, false);
+      }
+
+      function startPreview() {
+        if (!state.data || state.data.role !== 'editor') return;
+        var names = previewRepNames();
+        if (!names.length) { setMsg('dashMsg', 'There are no salespeople to preview.', 'error'); return; }
+        var pick = $('repFilter').value;
+        state.previewRep = pick && names.indexOf(pick) >= 0 ? pick : names[0];
+        renderDashboard();
+      }
+
+      function renderDashboard() {
+        var d = state.data;
+        var isEditor = d.role === 'editor';
+        if (!isEditor) state.previewRep = null;
+        if (inPreview()) { setMsg('dashMsg', '', ''); renderPreview(); return; }
+        show('previewBanner', false);
+        $('whoEmail').textContent = state.email + (isEditor ? ' (editor)' : '');
+        $('dashSub').textContent = d.updated ? 'Updated ' + d.updated : '';
+        setMsg('dashMsg', '', '');
+
+        show('previewBtn', isEditor);
+        show('repFilterWrap', isEditor);
+        show('repSummaryBlock', isEditor);
+        show('tiersBlock', isEditor);
+
+        if (!isEditor) {
+          show('previewBtn', false);
+          $('dashTitle').textContent = d.name ? 'My Commissions \u2013 ' + d.name : 'My Commissions';
+          $('dealsTitle').textContent = 'Your deals';
+          setTotals(d.totals, false);
+          renderDeals(d.deals || [], false);
+          state.edit = null;
+          show('addDealBtn', false);
+          show('spBlock', false);
+          show('clientsBlock', false);
+          return;
+        }
+
+        $('dashTitle').textContent = 'All Commissions';
+        $('dealsTitle').textContent = 'Deals';
+
+        // Rep filter
+        var sel = $('repFilter');
+        var prev = sel.value;
+        sel.innerHTML = '<option value="">All salespeople</option>' + (d.reps || []).map(function (r) {
+          return '<option value="' + esc(r.name) + '">' + esc(r.name) + (r.active ? '' : ' (inactive)') + '</option>';
+        }).join('');
+        if (prev && Array.prototype.some.call(sel.options, function (o) { return o.value === prev; })) sel.value = prev;
+        renderEditorSelection();
+        renderEditorTables();
+
+        // Tiers (read-only fallback; skipped once the editable tiers table is drawn)
+        if (isEditorNow()) return;
+        $('tiersHead').innerHTML = '<th>Tier</th><th class="num">Min Users</th><th class="num">Max Users</th><th>Rate Type</th><th class="num">Rate</th>';
+        $('tiersBody').innerHTML = (d.tiers || []).map(function (t) {
+          var rate = t.rate;
+          if (typeof rate === 'number') {
+            rate = /%/.test(t.rateType) ? (rate * 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%'
+              : (/\$/.test(t.rateType) ? money(rate) : String(rate));
+          }
+          return '<tr><td>' + esc(t.name) + '</td><td class="num">' + num(t.minUsers) + '</td><td class="num">' +
+            (t.maxUsers === '' ? 'No limit' : num(t.maxUsers)) + '</td><td>' + esc(t.rateType) + '</td><td class="num">' + esc(rate) + '</td></tr>';
+        }).join('') || '<tr><td class="empty" colspan="5">No tiers.</td></tr>';
+      }
+
+      function renderEditorSelection() {
+        var d = state.data;
+        if (isEditorNow()) {
+          var pickE = $('repFilter').value;
+          var repsE = (d.reps || []).filter(function (r) { return !pickE || r.name === pickE; });
+          if (!pickE) setTotals(d.totals, true); else setTotals(repsE[0] || { owed: 0, paid: 0, pending: 0 }, true);
+          $('repSummaryBody').innerHTML = repsE.map(function (r) {
+            return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.email) + '</td><td>' + (r.active ? 'Yes' : 'No') + '</td>' +
+              '<td class="num">' + num(r.deals) + '</td><td class="num">' + esc(money(r.owed)) + '</td>' +
+              '<td class="num">' + esc(money(r.paid)) + '</td><td class="num">' + esc(money(r.pending)) + '</td>' +
+              '<td class="num">' + esc(money(r.paidToAgent)) + '</td><td class="num">' + esc(money(r.stillOwed)) + '</td></tr>';
+          }).join('') || '<tr><td class="empty" colspan="9">No salespeople.</td></tr>';
+          renderEditorDeals();
+          renderPie();
+          return;
+        }
+        var pick = $('repFilter').value;
+        var reps = (d.reps || []).filter(function (r) { return !pick || r.name === pick; });
+        var deals = (d.deals || []).filter(function (x) { return !pick || x.salesperson === pick; });
+
+        if (!pick) {
+          setTotals(d.totals, true);
+        } else {
+          var r = reps[0] || { owed: 0, paid: 0, pending: 0 };
+          setTotals(r, true);
+        }
+
+        $('repSummaryBody').innerHTML = reps.map(function (r) {
+          return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.email) + '</td><td>' + (r.active ? 'Yes' : 'No') + '</td>' +
+            '<td class="num">' + num(r.deals) + '</td><td class="num">' + esc(money(r.owed)) + '</td>' +
+            '<td class="num">' + esc(money(r.paid)) + '</td><td class="num">' + esc(money(r.pending)) + '</td>' +
+            '<td class="num">' + esc(money(r.paidToAgent)) + '</td><td class="num">' + esc(money(r.stillOwed)) + '</td></tr>';
+        }).join('') || '<tr><td class="empty" colspan="9">No salespeople.</td></tr>';
+
+        renderDeals(deals, true);
+        renderPie();
+      }
+
+      $('repFilter').addEventListener('change', renderEditorSelection);
+
+      // ---------- v11: salesperson breakdown pie chart (normal editor view only) ----------
+
+      var PIE_COLORS = ['#1e3a5f', '#2563eb', '#0d9488', '#d97706', '#7c3aed', '#dc2626', '#059669', '#db2777',
+        '#0891b2', '#ca8a04', '#4f46e5', '#65a30d'];
+      var PIE_METRICS = {
+        commission: { label: 'Total Commission', money: true },
+        revenue: { label: 'Client Revenue', money: true },
+        deals: { label: 'Deals', money: false },
+        owed: { label: 'Still Owed', money: true }
+      };
+      state.pieMetric = 'commission';
+
+      function pieFmt(v, metric) {
+        if (!PIE_METRICS[metric].money) return num(v) + (Number(v) === 1 ? ' deal' : ' deals');
+        return money(v) || '$0.00';
+      }
+
+      function piePct(v, total) {
+        if (!total) return '0%';
+        var p = v / total * 100;
+        return (p > 0 && p < 0.1 ? '<0.1' : p.toLocaleString('en-US', { maximumFractionDigits: 1 })) + '%';
+      }
+
+      /** Full-team breakdown for the current metric, sorted largest first. Colors follow the salesperson list order. */
+      function pieData() {
+        var d = state.data || {};
+        var metric = state.pieMetric;
+        var deals = d.deals || [];
+        var rows = (d.reps || []).filter(function (r) { return r.name; }).map(function (r, i) {
+          var ds = deals.filter(function (x) { return x.salesperson === r.name; });
+          var v = 0;
+          if (metric === 'deals') v = ds.length;
+          else ds.forEach(function (x) {
+            v += Number(metric === 'commission' ? x.commission : metric === 'revenue' ? x.amountPaid : x.stillOwed) || 0;
+          });
+          return { name: r.name, value: Math.max(0, v), deals: ds.length, color: PIE_COLORS[i % PIE_COLORS.length] };
+        });
+        var total = rows.reduce(function (a, r) { return a + r.value; }, 0);
+        rows.sort(function (a, b) { return b.value - a.value || a.name.localeCompare(b.name); });
+        return { rows: rows, total: total, metric: metric };
+      }
+
+      function piePoint(cx, cy, r, frac) {
+        var a = frac * 2 * Math.PI - Math.PI / 2;
+        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      }
+
+      function pieSlicePath(cx, cy, ro, ri, f0, f1) {
+        var a0 = piePoint(cx, cy, ro, f0), a1 = piePoint(cx, cy, ro, f1);
+        var b1 = piePoint(cx, cy, ri, f1), b0 = piePoint(cx, cy, ri, f0);
+        var large = (f1 - f0) > 0.5 ? 1 : 0;
+        return 'M' + a0[0].toFixed(2) + ' ' + a0[1].toFixed(2) +
+          ' A' + ro + ' ' + ro + ' 0 ' + large + ' 1 ' + a1[0].toFixed(2) + ' ' + a1[1].toFixed(2) +
+          ' L' + b1[0].toFixed(2) + ' ' + b1[1].toFixed(2) +
+          ' A' + ri + ' ' + ri + ' 0 ' + large + ' 0 ' + b0[0].toFixed(2) + ' ' + b0[1].toFixed(2) + ' Z';
+      }
+
+      function renderPie() {
+        var card = $('pieCard');
+        if (!card) return;
+        // Editor-only, and never in Preview as salesperson.
+        if (!state.data || state.data.role !== 'editor' || inPreview()) return;
+        var metric = state.pieMetric;
+        Array.prototype.forEach.call($('piePills').querySelectorAll('[data-pie-metric]'), function (b) {
+          var on = b.getAttribute('data-pie-metric') === metric;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        pieHideTip();
+        var pd = pieData();
+        var pick = $('repFilter').value;
+        var positive = pd.rows.filter(function (r) { return r.value > 0; });
+
+        if (!pd.rows.length || !positive.length || pd.total <= 0) {
+          $('pieSvgWrap').innerHTML = '';
+          $('pieLegend').innerHTML = '<div class="pie-empty">' +
+            (!pd.rows.length ? 'No salespeople yet.' : 'Nothing to chart yet for ' + esc(PIE_METRICS[metric].label) + '.') + '</div>';
+          return;
+        }
+
+        var cx = 110, cy = 110, ro = 100, ri = 64;
+        var svg = '<svg viewBox="0 0 220 220" role="img" aria-label="Salesperson breakdown by ' + esc(PIE_METRICS[metric].label) + '">';
+        if (positive.length === 1) {
+          // One salesperson = 100%: draw a full ring (an SVG arc cannot draw a complete circle).
+          var one = positive[0];
+          svg += '<circle class="pie-slice' + (pick && pick !== one.name ? ' dim' : '') + '" data-pie-rep="' + esc(one.name) + '" cx="' + cx + '" cy="' + cy +
+            '" r="' + ((ro + ri) / 2) + '" fill="none" stroke="' + one.color + '" stroke-width="' + (ro - ri) + '"' +
+            (pick === one.name ? ' style="stroke-width:' + (ro - ri + 6) + '"' : '') + '></circle>';
+        } else {
+          var f = 0;
+          positive.forEach(function (r) {
+            var f1 = f + r.value / pd.total;
+            var cls = 'pie-slice' + (pick && pick !== r.name ? ' dim' : '');
+            var grow = pick === r.name ? ' stroke="#ffffff" stroke-width="3"' : ' stroke="#ffffff" stroke-width="1.5"';
+            svg += '<path class="' + cls + '" data-pie-rep="' + esc(r.name) + '" d="' + pieSlicePath(cx, cy, pick === r.name ? ro + 4 : ro, ri, f, Math.min(f1, 0.999999)) + '" fill="' + r.color + '"' + grow + '></path>';
+            f = f1;
+          });
+        }
+        var centerVal = pieFmt(pd.total, metric);
+        svg += '<text x="110" y="104" text-anchor="middle" font-size="' + (centerVal.length > 11 ? 14 : 18) + '" font-weight="700" fill="#1e3a5f">' + esc(centerVal) + '</text>';
+        svg += '<text x="110" y="124" text-anchor="middle" font-size="11" fill="#5b6577">' + esc(PIE_METRICS[metric].label) + '</text>';
+        svg += '</svg>';
+        $('pieSvgWrap').innerHTML = svg;
+
+        $('pieLegend').innerHTML = pd.rows.map(function (r) {
+          var cls = 'pie-leg' + (pick === r.name ? ' sel' : (pick ? ' dim' : ''));
+          return '<div class="' + cls + '" data-pie-rep="' + esc(r.name) + '" tabindex="0" role="button" title="Filter to ' + esc(r.name) + '">' +
+            '<span class="pie-sw" style="background:' + r.color + '"></span>' +
+            '<span class="pie-name">' + esc(r.name) + '</span>' +
+            '<span class="pie-amt">' + esc(pieFmt(r.value, metric)) + '</span>' +
+            '<span class="pie-pct">' + esc(piePct(r.value, pd.total)) + '</span></div>';
+        }).join('');
+      }
+
+      function pieFind(name) {
+        var pd = pieData();
+        for (var i = 0; i < pd.rows.length; i++) if (pd.rows[i].name === name) return { r: pd.rows[i], total: pd.total };
+        return null;
+      }
+
+      function pieShowTip(name, ev) {
+        var hit = pieFind(name);
+        var tip = $('pieTip');
+        if (!hit) return;
+        var r = hit.r;
+        tip.innerHTML = '<b>' + esc(r.name) + '</b><br>' + esc(PIE_METRICS[state.pieMetric].label) + ': ' + esc(pieFmt(r.value, state.pieMetric)) +
+          ' (' + esc(piePct(r.value, hit.total)) + ')<br>' + esc(r.deals + (r.deals === 1 ? ' deal' : ' deals'));
+        tip.classList.remove('hidden');
+        var card = $('pieCard').getBoundingClientRect();
+        var x = (ev && ev.clientX ? ev.clientX : card.left + 20) - card.left + 14;
+        var y = (ev && ev.clientY ? ev.clientY : card.top + 20) - card.top + 14;
+        if (x + tip.offsetWidth > card.width - 6) x = Math.max(6, card.width - tip.offsetWidth - 6);
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+        pieHighlight(name);
+      }
+
+      function pieHideTip() { if ($('pieTip')) $('pieTip').classList.add('hidden'); pieHighlight(null); }
+
+      function pieHighlight(name) {
+        Array.prototype.forEach.call($('pieCard').querySelectorAll('[data-pie-rep]'), function (el) {
+          el.classList.toggle('hot', !!name && el.getAttribute('data-pie-rep') === name);
+        });
+      }
+
+      function pieToggleFilter(name) {
+        var sel = $('repFilter');
+        var exists = Array.prototype.some.call(sel.options, function (o) { return o.value === name; });
+        if (!exists) return;
+        sel.value = sel.value === name ? '' : name;
+        renderEditorSelection();
+      }
+
+      function pieTarget(ev) {
+        var t = ev.target;
+        var el = t && t.closest ? t.closest('[data-pie-rep]') : null;
+        return el && $('pieCard').contains(el) ? el.getAttribute('data-pie-rep') : null;
+      }
+
+      $('piePills').addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('[data-pie-metric]') : null;
+        if (!b) return;
+        state.pieMetric = b.getAttribute('data-pie-metric');
+        renderPie();
+      });
+      $('pieCard').addEventListener('mousemove', function (ev) { var n = pieTarget(ev); if (n) pieShowTip(n, ev); });
+      $('pieCard').addEventListener('mouseleave', pieHideTip);
+      $('pieCard').addEventListener('mouseout', function (ev) { if (!pieTarget(ev)) pieHideTip(); });
+      $('pieCard').addEventListener('click', function (ev) { var n = pieTarget(ev); if (n) pieToggleFilter(n); });
+      $('pieCard').addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        var n = pieTarget(ev);
+        if (n) { ev.preventDefault(); pieToggleFilter(n); }
+      });
+
+      $('previewBtn').addEventListener('click', startPreview);
+      $('previewBackBtn').addEventListener('click', function () {
+        state.previewRep = null;
+        closeNote();
+        renderDashboard();
+      });
+      $('previewRepSelect').addEventListener('change', function () {
+        if (!state.previewRep) return;
+        state.previewRep = $('previewRepSelect').value;
+        closeNote();
+        renderDashboard();
+      });
+
+      // ---------- v9: Download PDF (reps and editors) ----------
+
+      function currentRepFilter() {
+        if (!state.data || state.data.role !== 'editor') return '';
+        if (inPreview()) return state.previewRep;
+        return $('repFilter').value || 'All';
+      }
+
+      function base64ToBlob(b64, type) {
+        var bin = window.atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: type });
+      }
+
+      function triggerDownload(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename || 'VCG-Commissions.pdf';
+        a.target = '_self'; // overrides <base target="_top"> so the frame downloads instead of navigating
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1500);
+      }
+
+      $('pdfBtn').addEventListener('click', function () {
+        var btn = $('pdfBtn');
+        if (!state.token) { goEmail('Your session has ended. Please sign in again.', 'info'); return; }
+        btn.disabled = true;
+        btn.textContent = 'Generating PDF\u2026';
+        setMsg('dashMsg', '', '');
+        call('portalDownloadPdf', [state.token, currentRepFilter(), inPreview()]).then(function (res) {
+          btn.disabled = false;
+          btn.textContent = 'Download PDF';
+          if (res && res.error === 'signin') { goEmail('Your session has ended. Please sign in again.', 'info'); return; }
+          if (!res || !res.ok || !res.base64) {
+            setMsg('dashMsg', (res && res.message) || 'Could not create the PDF. Please try again.', 'error');
+            return;
+          }
+          var pdfBlob = base64ToBlob(res.base64, 'application/pdf');
+          stampLogoOnPdf(pdfBlob).catch(function () { return pdfBlob; }).then(function (outBlob) {
+            triggerDownload(outBlob, res.filename);
+          });
+          setMsg('dashMsg', 'Your PDF statement is downloading' + (res.filename ? ' (' + res.filename + ')' : '') + '.', 'info');
+        }).catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = 'Download PDF';
+          setMsg('dashMsg', errText(err), 'error');
+        });
+      });
+
+      // ---------- v9: rep notes (reps can edit ONLY Notes on their own deals) ----------
+
+      var noteEdit = null;
+
+      function repDealByRow(row) {
+        var ds = (state.data && state.data.deals) || [];
+        for (var i = 0; i < ds.length; i++) if (Number(ds[i].row) === Number(row)) return ds[i];
+        return null;
+      }
+
+      function closeNote() { noteEdit = null; show('noteModal', false); }
+
+      function canEditRepNotes() { return !!(state.data && (state.data.role === 'rep' || inPreview())); }
+
+      function openNote(row) {
+        if (!canEditRepNotes()) return;
+        var d = repDealByRow(row);
+        if (!d) return;
+        if (inPreview() && d.salesperson !== state.previewRep) return;
+        noteEdit = { row: d.row };
+        $('noteTitle').textContent = (d.notes ? 'Edit note' : 'Add note') + (d.client ? ' \u2013 ' + d.client : '');
+        $('noteInput').value = d.notes || '';
+        setMsg('noteMsg', '', '');
+        $('noteSave').disabled = false;
+        show('noteModal', true);
+        setTimeout(function () { $('noteInput').focus(); }, 50);
+      }
+
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        var btn = t && t.closest ? t.closest('[data-rep-note]') : null;
+        if (btn) openNote(btn.getAttribute('data-rep-note'));
+      });
+
+      $('noteCancel').addEventListener('click', closeNote);
+      $('noteModal').addEventListener('click', function (ev) { if (ev.target === $('noteModal')) closeNote(); });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && noteEdit && !$('noteModal').classList.contains('hidden')) closeNote();
+      });
+
+      $('noteForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (!noteEdit) return;
+        var row = noteEdit.row;
+        var val = $('noteInput').value;
+        $('noteSave').disabled = true;
+        setMsg('noteMsg', 'Saving\u2026', 'info');
+        call('portalSaveRepNote', [state.token, row, val]).then(function (res) {
+          $('noteSave').disabled = false;
+          if (res && res.error === 'signin') { closeNote(); goEmail('Your session has ended. Please sign in again.', 'info'); return; }
+          if (!res || !res.ok) {
+            setMsg('noteMsg', (res && (res.message || (typeof res.error === 'string' && res.error !== 'invalid' ? res.error : ''))) || 'Could not save the note.', 'error');
+            return;
+          }
+          var d = repDealByRow(res.row != null ? res.row : row);
+          if (d) d.notes = res.notes;
+          closeNote();
+          if (state.edit && state.edit.deals && state.edit.deals.rows) {
+            state.edit.deals.rows.forEach(function (er) { if (Number(er.row) === Number(res.row != null ? res.row : row)) er.values.notes = res.notes; });
+          }
+          if (inPreview()) renderPreview();
+          else if (state.data && state.data.role === 'rep') renderDeals(state.data.deals || [], false);
+          setMsg('dashMsg', 'Note saved.', 'info');
+        }).catch(function (err) {
+          $('noteSave').disabled = false;
+          setMsg('noteMsg', errText(err), 'error');
+        });
+      });
+
+      // ---------- editor editing (editors only; the server re-checks the role on every write) ----------
+
+      state.edit = null;
+      state.form = null;
+
+      function isEditorNow() { return !!(state.data && state.data.role === 'editor' && state.edit && state.edit.ok); }
+
+      function loadEditData() {
+        if (!state.data || state.data.role !== 'editor') { state.edit = null; return Promise.resolve(); }
+        return call('portalGetEditData', [state.token]).then(function (res) {
+          if (res && res.error === 'signin') { goEmail('Your session has ended. Please sign in again.', 'info'); return; }
+          state.edit = res && res.ok ? res : null;
+          if (state.edit && state.data && state.data.role === 'editor') renderDashboard();
+        }).catch(function () { state.edit = null; });
+      }
+
+      function editFields(table) { return (state.edit && state.edit[table] && state.edit[table].fields) || []; }
+      function editRow(table, row) {
+        var rows = (state.edit && state.edit[table] && state.edit[table].rows) || [];
+        for (var i = 0; i < rows.length; i++) if (rows[i].row === row) return rows[i];
+        return null;
+      }
+      function fieldByKey(table, key) {
+        var fs = editFields(table);
+        for (var i = 0; i < fs.length; i++) if (fs[i].key === key) return fs[i];
+        return null;
+      }
+
+      function isoToDisplay(v) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+        return m ? m[2] + '/' + m[3] + '/' + m[1] : String(v || '');
+      }
+
+      function isPctTier(r) { return /%/.test(String((r && r.values && r.values.rateType) || '')); }
+
+      /** Display text for an editable value. */
+      function editDisplay(table, f, r) {
+        var v = r.values[f.key];
+        if (f.type === 'date') return isoToDisplay(v);
+        if (f.type === 'money') return money(v);
+        if (f.type === 'number') return v === '' ? '' : num(v);
+        if (f.type === 'percent') {
+          if (v === '' || v === null || v === undefined) return '';
+          if (typeof v !== 'number') return String(v);
+          if (isPctTier(r)) return (v * 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%';
+          return /\$/.test(String(r.values.rateType || '')) ? money(v) : String(v);
+        }
+        return String(v === null || v === undefined ? '' : v);
+      }
+
+      /** Formats up to 10 digits as (xxx) xxx-xxxx while typing. */
+      function fmtPhone(v) {
+        var d = String(v === null || v === undefined ? '' : v).replace(/\D/g, '');
+        if (d.length === 11 && d.charAt(0) === '1') d = d.substr(1);
+        if (d.length > 10) return d; // too many digits: leave as typed so the server rejects it
+        if (!d) return '';
+        if (d.length < 4) return '(' + d;
+        if (d.length < 7) return '(' + d.substr(0, 3) + ') ' + d.substr(3);
+        return '(' + d.substr(0, 3) + ') ' + d.substr(3, 3) + '-' + d.substr(6);
+      }
+
+      document.addEventListener('input', function (ev) {
+        var el = ev.target;
+        if (el && el.getAttribute && el.getAttribute('data-phone') === '1') el.value = fmtPhone(el.value);
+      });
+
+      /** Value put into an input when editing. */
+      function editInputValue(table, f, r) {
+        if (!r) return '';
+        var v = r.values[f.key];
+        if (v === null || v === undefined) return '';
+        if (f.type === 'percent' && typeof v === 'number' && isPctTier(r)) return String(Math.round(v * 100 * 1e6) / 1e6);
+        return String(v);
+      }
+
+      function inputHtml(table, f, r, idAttr) {
+        var val = editInputValue(table, f, r);
+        if (f.type === 'list') {
+          var list = (f.list || []).slice();
+          if (val && list.indexOf(val) < 0) list.unshift(val);
+          return '<select ' + idAttr + '><option value=""></option>' + list.map(function (o) {
+            return '<option value="' + esc(o) + '"' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>';
+          }).join('') + '</select>';
+        }
+        if (f.type === 'date') return '<input ' + idAttr + ' type="date" value="' + esc(/^\d{4}-\d{2}-\d{2}$/.test(val) ? val : '') + '">';
+        if (f.type === 'number' || f.type === 'money' || f.type === 'percent') {
+          return '<input ' + idAttr + ' type="text" inputmode="decimal" value="' + esc(val) + '"' +
+            (f.type === 'percent' && r && isPctTier(r) ? ' placeholder="e.g. 8 for 8%"' : '') + '>';
+        }
+        if (f.type === 'email') return '<input ' + idAttr + ' type="email" value="' + esc(val) + '">';
+        if (f.type === 'phone') return '<input ' + idAttr + ' type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(xxx) xxx-xxxx" data-phone="1" value="' + esc(fmtPhone(val)) + '">';
+        return '<input ' + idAttr + ' type="text" value="' + esc(val) + '">';
+      }
+
+      function saveFn(table, mode) {
+        if (table === 'deals') return mode === 'add' ? 'portalAddDeal' : 'portalSaveDeal';
+        if (table === 'salespeople') return mode === 'add' ? 'portalAddSalesperson' : 'portalSaveSalesperson';
+        if (table === 'clients') return mode === 'add' ? 'portalAddClient' : 'portalSaveClient';
+        return 'portalSaveTier';
+      }
+
+      var TABLE_NAMES = { deals: 'deal', salespeople: 'salesperson', clients: 'client', tiers: 'tier' };
+
+      /** Sends a write, then refreshes the dashboard and edit data. */
+      function saveEdit(table, mode, row, values) {
+        var args = mode === 'add' ? [state.token, values] : [state.token, row, values];
+        return call(saveFn(table, mode), args).then(function (res) {
+          if (res && res.error === 'signin') { goEmail('Your session has ended. Please sign in again.', 'info'); return res; }
+          if (!res || !res.ok) return res || { ok: false, message: 'Could not save.' };
+          if (res.edit && res.edit.ok) state.edit = res.edit;
+          return call('portalGetData', [state.token]).then(function (data) {
+            if (!data || data.error === 'signin') { goEmail('Your session has ended. Please sign in again.', 'info'); return res; }
+            state.data = data;
+            renderDashboard();
+            var note = 'Saved ' + TABLE_NAMES[table] + (res.row ? ' (row ' + res.row + ')' : '') + '.';
+            if (res.warnings && res.warnings.length) note += ' Some follow-up updates did not finish: ' + res.warnings.join('; ');
+            setMsg('dashMsg', note, res.warnings && res.warnings.length ? 'error' : 'info');
+            return res;
+          });
+        });
+      }
+
+      // ----- inline editing (click a cell) -----
+
+      function startInline(td) {
+        if (td.classList.contains('editing')) return;
+        var table = td.getAttribute('data-table'), key = td.getAttribute('data-key'), row = Number(td.getAttribute('data-row'));
+        var f = fieldByKey(table, key), r = editRow(table, row);
+        if (!f || !r) return;
+        var original = td.innerHTML;
+        td.classList.add('editing');
+        td.innerHTML = inputHtml(table, f, r, 'data-inline="1"');
+        var input = td.querySelector('[data-inline]');
+        var done = false;
+        input.focus();
+        function cancel() { if (done) return; done = true; td.classList.remove('editing'); td.innerHTML = original; }
+        function commit() {
+          if (done) return;
+          var v = input.value;
+          if (String(v) === String(editInputValue(table, f, r))) { cancel(); return; }
+          done = true;
+          input.disabled = true;
+          var values = {};
+          values[key] = v;
+          saveEdit(table, 'edit', row, values).then(function (res) {
+            if (!res || !res.ok) {
+              td.classList.remove('editing');
+              td.innerHTML = original;
+              if (!(res && res.error === 'signin')) setMsg('dashMsg', (res && res.message) || 'Could not save.', 'error');
+            }
+          }).catch(function (err) {
+            td.classList.remove('editing');
+            td.innerHTML = original;
+            setMsg('dashMsg', errText(err), 'error');
+          });
+        }
+        input.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+          else if (ev.key === 'Escape') { ev.preventDefault(); cancel(); }
+        });
+        input.addEventListener('blur', commit);
+        if (f.type === 'list' || f.type === 'date') input.addEventListener('change', commit);
+      }
+
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (!isEditorNow()) return;
+        var btn = t.closest ? t.closest('[data-edit-form]') : null;
+        if (btn) { openForm(btn.getAttribute('data-table'), 'edit', Number(btn.getAttribute('data-row'))); return; }
+        var td = t.closest ? t.closest('td.editable') : null;
+        if (td) startInline(td);
+      });
+
+      function editableTd(table, key, r, cls, html) {
+        return '<td class="' + (cls ? cls + ' ' : '') + 'editable" data-table="' + table + '" data-key="' + key +
+          '" data-row="' + r.row + '" title="Click to edit">' + html + '</td>';
+      }
+
+      function editBtn(table, row) {
+        return '<button class="btn-ghost" type="button" data-edit-form="1" data-table="' + table + '" data-row="' + row + '">Edit</button>';
+      }
+
+      // ----- editor tables -----
+
+      function renderEditorDeals() {
+        var pick = $('repFilter').value;
+        var rows = state.edit.deals.rows.filter(function (r) { return !pick || String(r.values.salesperson).trim() === pick; });
+        var cols = [
+          { key: 'date', label: 'Date Payment Received' },
+          { key: 'client', label: 'Client' },
+          { key: 'salesperson', label: 'Salesperson' },
+          { key: 'users', label: 'Users', num: true },
+          { key: 'amountPaid', label: 'Amount Client Paid', money: true },
+          { calc: 'calcCommission', label: 'Calc Commission (auto)', money: true },
+          { calc: 'commissionOwed', label: 'Commission Owed (auto)', money: true },
+          { calc: 'status', label: 'Status (auto)', status: true },
+          { key: 'datePaid', label: 'Date Paid to Rep' },
+          { key: 'notes', label: 'Notes' },
+          { calc: 'myCost', label: 'My Cost (auto)', money: true },
+          { calc: 'profit', label: 'Profit (auto)', money: true },
+          { key: 'costOverride', label: 'Cost Override', money: true },
+          { key: 'paidToAgent', label: 'Commission Paid to Agent', money: true },
+          { calc: 'stillOwed', label: 'Still Owed to Agent (auto)', money: true }
+        ];
+        $('dealsHead').innerHTML = cols.map(function (c) {
+          return '<th' + (c.num || c.money ? ' class="num"' : '') + '>' + esc(c.label) + '</th>';
+        }).join('') + '<th></th>';
+
+        function content(c, r) {
+          if (c.calc) {
+            var v = r.calc ? r.calc[c.calc] : '';
+            if (c.status) return statusPill(v);
+            return c.money ? esc(money(v)) : esc(v);
+          }
+          var f = fieldByKey('deals', c.key);
+          if (c.status) return statusPill(r.calc && r.calc.status);
+          return f ? esc(editDisplay('deals', f, r)) : '';
+        }
+
+        if (!rows.length) {
+          $('dealsBody').innerHTML = '<tr><td class="empty" colspan="' + (cols.length + 1) + '">No deals yet.</td></tr>';
+          $('dealCards').innerHTML = '<div class="empty">No deals yet.</div>';
+          return;
+        }
+        $('dealsBody').innerHTML = rows.map(function (r) {
+          return '<tr>' + cols.map(function (c) {
+            var cls = (c.num || c.money ? 'num' : '');
+            if (c.calc) return '<td class="' + (cls ? cls + ' ' : '') + 'ro">' + content(c, r) + '</td>';
+            return editableTd('deals', c.key, r, cls, content(c, r));
+          }).join('') + '<td class="actions">' + editBtn('deals', r.row) + '</td></tr>';
+        }).join('');
+
+        $('dealCards').innerHTML = rows.map(function (r) {
+          var dl = cols.filter(function (c) { return c.key !== 'client' && c.key !== 'status' && c.calc !== 'status'; }).map(function (c) {
+            return '<dt>' + esc(c.label) + '</dt><dd>' + (content(c, r) || '&mdash;') + '</dd>';
+          }).join('');
+          return '<div class="deal-card"><div class="top"><span class="client">' + (esc(r.values.client) || '&mdash;') + '</span>' +
+            statusPill(r.calc && r.calc.status) + '</div><dl>' + dl + '</dl><div class="card-actions">' + editBtn('deals', r.row) + '</div></div>';
+        }).join('');
+      }
+
+      function renderSimpleTable(table, bodyId, cols, calcCols) {
+        var rows = state.edit[table].rows;
+        $(bodyId).innerHTML = rows.map(function (r) {
+          var tds = cols.map(function (key) {
+            var f = fieldByKey(table, key);
+            var cls = f && (f.type === 'number' || f.type === 'money' || f.type === 'percent') ? 'num' : '';
+            var html = f ? esc(editDisplay(table, f, r)) : '';
+            if (table === 'tiers' && r.empty) return editableTd(table, key, r, cls, html);
+            return editableTd(table, key, r, cls, html);
+          }).join('');
+          tds += (calcCols || []).map(function (c) { return '<td class="ro">' + esc(c(r)) + '</td>'; }).join('');
+          return '<tr>' + tds + '<td class="actions">' + editBtn(table, r.row) + '</td></tr>';
+        }).join('') || '<tr><td class="empty" colspan="9">Nothing here yet.</td></tr>';
+      }
+
+      function renderEditorTables() {
+        var on = isEditorNow();
+        show('addDealBtn', on);
+        show('spBlock', on);
+        show('clientsBlock', on);
+        if (!on) return;
+        renderSimpleTable('salespeople', 'spBody', ['name', 'email', 'phone', 'active', 'notes'],
+          [function (r) { return r.calc.sheet; }, function (r) { return r.calc.sharedWith; }]);
+        // Clients: editable A-G, read-only H-I, editable J (My Cost), read-only K (My Profit).
+        var clientRows = state.edit.clients.rows;
+        $('clientsBody').innerHTML = clientRows.map(function (r) {
+          var tds = ['name', 'contact', 'email', 'phone', 'users', 'pricePerUser', 'notes'].map(function (key) {
+            var f = fieldByKey('clients', key);
+            var cls = f && (f.type === 'number' || f.type === 'money') ? 'num' : '';
+            return editableTd('clients', key, r, cls, f ? esc(editDisplay('clients', f, r)) : '');
+          }).join('');
+          var mc = fieldByKey('clients', 'myCost');
+          var mcHtml = mc ? esc(editDisplay('clients', mc, r)) : '';
+          tds += '<td class="num ro">' + esc(money(r.calc && r.calc.total)) + '</td>';
+          tds += '<td class="num ro">' + esc(money(r.calc && r.calc.yearlyTotal)) + '</td>';
+          // My Cost is read-only while the cell holds a formula.
+          tds += (r.calc && r.calc.myCostFormula)
+            ? '<td class="num ro" title="Calculated by a formula in the sheet">' + mcHtml + '</td>'
+            : editableTd('clients', 'myCost', r, 'num', mcHtml);
+          tds += '<td class="num ro">' + esc(money(r.calc && r.calc.myProfit)) + '</td>';
+          return '<tr>' + tds + '<td class="actions">' + editBtn('clients', r.row) + '</td></tr>';
+        }).join('') || '<tr><td class="empty" colspan="12">Nothing here yet.</td></tr>';
+        // Tiers: editable A-E, Row Check read-only.
+        $('tiersHead').innerHTML = '<th>Tier</th><th class="num">Min Users</th><th class="num">Max Users</th><th>Rate Type</th><th class="num">Rate</th><th>Row Check</th><th></th>';
+        $('tiersBody').innerHTML = state.edit.tiers.rows.map(function (r) {
+          var tds = ['name', 'minUsers', 'maxUsers', 'rateType', 'rate'].map(function (key) {
+            var f = fieldByKey('tiers', key);
+            var cls = f && (f.type === 'number' || f.type === 'percent') ? 'num' : '';
+            var html = f ? esc(editDisplay('tiers', f, r)) : '';
+            if (key === 'maxUsers' && r.values.maxUsers === '' && !r.empty) html = 'No limit';
+            return editableTd('tiers', key, r, cls, html);
+          }).join('');
+          return '<tr>' + tds + '<td class="ro">' + esc(r.calc.check) + '</td><td class="actions">' + editBtn('tiers', r.row) + '</td></tr>';
+        }).join('');
+      }
+
+      // ----- edit form -----
+
+      function openForm(table, mode, row) {
+        if (!isEditorNow()) return;
+        var r = mode === 'add' ? null : editRow(table, row);
+        if (mode !== 'add' && !r) return;
+        state.form = { table: table, mode: mode, row: row };
+        var name = TABLE_NAMES[table];
+        $('editTitle').textContent = (mode === 'add' ? 'Add ' : 'Edit ') + name + (mode !== 'add' ? ' (row ' + row + ')' : '');
+        var clientCostLocked = table === 'clients' && r && r.calc && r.calc.myCostFormula;
+        var html = editFields(table).map(function (f) {
+          var full = f.key === 'notes' ? ' full' : '';
+          if (clientCostLocked && f.key === 'myCost') {
+            return '<div class="' + full + '"><label>' + esc(f.label) + '</label><div class="ro-box"><b>' +
+              esc(editDisplay(table, f, r) || '\u2014') + '</b> (calculated by a formula in the sheet, read-only)</div></div>';
+          }
+          return '<div class="' + full + '"><label for="ef_' + f.key + '">' + esc(f.label) +
+            (table === 'deals' && f.key === 'datePaid' ? ' <span class="req-star hidden" id="datePaidReqStar" title="Required when Commission Paid to Agent is more than 0">*</span>' : '') +
+            (f.type === 'percent' && r && isPctTier(r) ? ' (%)' : '') + '</label>' +
+            inputHtml(table, f, r, 'id="ef_' + f.key + '" data-key="' + f.key + '"') + '</div>';
+        }).join('');
+        if (r && table === 'deals') {
+          html += '<div class="full ro-box">Calculated by the sheet (read-only): Calc Commission <b>' + esc(money(r.calc.calcCommission) || '\u2014') +
+            '</b> &middot; Commission Owed <b>' + esc(money(r.calc.commissionOwed) || '\u2014') +
+            '</b> &middot; My Cost <b>' + esc(money(r.calc.myCost) || '\u2014') +
+            '</b> &middot; Profit <b>' + esc(money(r.calc.profit) || '\u2014') +
+            '</b> &middot; Still Owed to Agent <b>' + esc(money(r.calc.stillOwed) || '\u2014') +
+            '</b> &middot; Status <b>' + (statusPill(r.calc.status) || '\u2014') + '</b></div>';
+        }
+        if (!r && table === 'deals') html += '<div class="full ro-box">Status is calculated by the sheet automatically (read-only).</div>';
+        if (r && table === 'clients') {
+          html += '<div class="full ro-box">Calculated by the sheet (read-only): Users &times; Price <b>' + esc(money(r.calc && r.calc.total) || '\u2014') +
+            '</b> &middot; Yearly Total (&times; 12) <b>' + esc(money(r.calc && r.calc.yearlyTotal) || '\u2014') +
+            '</b> &middot; My Profit <b>' + esc(money(r.calc && r.calc.myProfit) || '\u2014') + '</b></div>';
+        }
+        if (r && table === 'tiers') html += '<div class="full ro-box">Row Check (read-only): <b>' + esc(r.calc.check || '\u2014') + '</b></div>';
+        if (table === 'tiers') html += '<div class="full ro-note" style="font-size:13px">For "% of profit", enter the percent (for example 8 for 8%). Leave Max Users blank for no upper limit.</div>';
+        $('editFields').innerHTML = html;
+        if (table === 'deals') {
+          var dWrap = $('ef_datePaid') && $('ef_datePaid').parentNode;
+          if (dWrap) dWrap.insertAdjacentHTML('beforeend', '<div class="field-hint hidden" id="datePaidReqHint">Required when Commission Paid to Agent is more than $0.</div>');
+          updateDatePaidRequired();
+        }
+        setMsg('editMsg', '', '');
+        $('editSave').disabled = false;
+        show('editModal', true);
+        var first = $('editFields').querySelector('input, select');
+        if (first) setTimeout(function () { first.focus(); }, 50);
+      }
+
+      function closeForm() { state.form = null; show('editModal', false); }
+
+      $('editCancel').addEventListener('click', closeForm);
+      $('editModal').addEventListener('click', function (ev) { if (ev.target === $('editModal')) closeForm(); });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && state.form && !$('editModal').classList.contains('hidden')) closeForm(); });
+
+      // v10: Date Paid to Rep is required whenever Commission Paid to Agent > 0 (deal form only).
+      function paidAmountOf(v) {
+        var n = Number(String(v == null ? '' : v).replace(/[$,\s]/g, ''));
+        return isFinite(n) ? n : 0;
+      }
+
+      function updateDatePaidRequired() {
+        var paidEl = $('ef_paidToAgent'), dateEl = $('ef_datePaid');
+        if (!state.form || state.form.table !== 'deals' || !paidEl || !dateEl) return false;
+        var req = paidAmountOf(paidEl.value) > 0;
+        if ($('datePaidReqStar')) show('datePaidReqStar', req);
+        if ($('datePaidReqHint')) show('datePaidReqHint', req && !String(dateEl.value || '').trim());
+        if (req) dateEl.setAttribute('required', 'required'); else dateEl.removeAttribute('required');
+        return req;
+      }
+
+      $('editFields').addEventListener('input', updateDatePaidRequired);
+      $('editFields').addEventListener('change', updateDatePaidRequired);
+
+      $('editForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (!state.form) return;
+        var fm = state.form;
+        var values = {};
+        Array.prototype.forEach.call($('editFields').querySelectorAll('[data-key]'), function (el) {
+          values[el.getAttribute('data-key')] = el.value;
+        });
+        if (fm.table === 'deals' && paidAmountOf(values.paidToAgent) > 0 && !String(values.datePaid || '').trim()) {
+          updateDatePaidRequired();
+          setMsg('editMsg', 'Please enter the Date Paid to Agent when recording a commission payment.', 'error');
+          if ($('ef_datePaid')) $('ef_datePaid').focus();
+          return;
+        }
+        $('editSave').disabled = true;
+        setMsg('editMsg', 'Saving\u2026', 'info');
+        saveEdit(fm.table, fm.mode, fm.row, values).then(function (res) {
+          $('editSave').disabled = false;
+          if (res && res.ok) closeForm();
+          else if (!(res && res.error === 'signin')) setMsg('editMsg', (res && res.message) || 'Could not save.', 'error');
+        }).catch(function (err) {
+          $('editSave').disabled = false;
+          setMsg('editMsg', errText(err), 'error');
+        });
+      });
+
+      $('addDealBtn').addEventListener('click', function () {
+        if (state.edit && !state.edit.nextDealRow) { setMsg('dashMsg', 'There is no empty row left on the Deals tab.', 'error'); return; }
+        openForm('deals', 'add', 0);
+      });
+      $('addSpBtn').addEventListener('click', function () { openForm('salespeople', 'add', 0); });
+      $('addClientBtn').addEventListener('click', function () { openForm('clients', 'add', 0); });
+
+      // ---------- start ----------
+      state.token = store.get(TOKEN_KEY);
+      if (state.token) loadDashboard(); else goEmail();
+
+      // ---------- custom domain: VCG logo on the downloaded PDF statement ----------
+      var logoBytesPromise = null;
+      function loadLogoBytes() {
+        if (!logoBytesPromise) {
+          logoBytesPromise = fetch('vcg-logo.png').then(function (r) { return r.arrayBuffer(); });
+        }
+        return logoBytesPromise;
+      }
+
+      // Draws the full VCG logo on a white rounded panel at the right of the navy title band, on every page.
+      function stampLogoOnPdf(blob) {
+        if (!window.PDFLib) return Promise.resolve(blob);
+        return Promise.all([blob.arrayBuffer(), loadLogoBytes()]).then(function (parts) {
+          return PDFLib.PDFDocument.load(parts[0]).then(function (doc) {
+            return doc.embedPng(parts[1]).then(function (img) {
+              var logoH = 46;
+              var logoW = logoH * img.width / img.height;
+              var padX = 8, padY = 5;
+              doc.getPages().forEach(function (page) {
+                var size = page.getSize();
+                // Title band: page margin 0.5in (36pt); band starts at top margin.
+                var bandTop = size.height - 36;
+                var panelW = logoW + padX * 2, panelH = logoH + padY * 2;
+                var panelX = size.width - 36 - 10 - panelW;
+                var panelY = bandTop - 8 - panelH;
+                page.drawRectangle({ x: panelX, y: panelY, width: panelW, height: panelH, color: PDFLib.rgb(1, 1, 1) });
+                page.drawImage(img, { x: panelX + padX, y: panelY + padY, width: logoW, height: logoH });
+              });
+              return doc.save();
+            });
+          });
+        }).then(function (bytes) {
+          return new Blob([bytes], { type: 'application/pdf' });
+        });
+      }
+
+      // ---------- custom domain: Add to Home Screen banner + service worker ----------
+      (function () {
+        var KEY = 'vcgInstallBannerDismissed';
+        var banner = $('installBanner');
+        var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        var dismissed = false;
+        try { dismissed = window.localStorage.getItem(KEY) === '1'; } catch (e) {}
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isAndroid = /Android/i.test(ua);
+        if (isIOS) show('installAndroid', false);
+        if (isAndroid) show('installIos', false);
+        if (!standalone && !dismissed) show('installBanner', true);
+        $('installClose').addEventListener('click', function () {
+          show('installBanner', false);
+          try { window.localStorage.setItem(KEY, '1'); } catch (e) {}
+        });
+        var deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          if (!standalone && !dismissed) { show('installBanner', true); show('installBtn', true); }
+        });
+        $('installBtn').addEventListener('click', function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () { deferredPrompt = null; show('installBtn', false); });
+        });
+        window.addEventListener('appinstalled', function () { show('installBanner', false); });
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('sw.js').catch(function () {});
+          });
+        }
+      })();
+
+    })();
+  </script>
+</body>
+</html>

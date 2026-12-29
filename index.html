@@ -65,6 +65,8 @@
     .pill.paid { background: #e3f3e8; color: #1e6b3a; }
     .pill.owed { background: #fff3d6; color: #8a5a00; }
     .pill.partial { background: #fef3c7; color: #92400e; }
+    .pill.overpaid { background: #e3d9fa; color: #4d2680; }
+    #netBalanceNote { margin: -8px 0 18px; padding: 10px 12px; border-radius: 8px; background: #f3effc; color: #3d2865; font-size: 14px; }
     .deal-cards { display: none; }
     .deal-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
     .deal-card .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 8px; }
@@ -292,6 +294,8 @@
         <div class="total"><div class="lbl" id="pendingLabel">Pending</div><div class="val" id="pendingVal">$0.00</div></div>
       </div>
 
+      <div id="netBalanceNote" class="hidden"></div>
+
       <section class="block hidden" id="repSummaryBlock">
         <div class="summary-layout">
           <div class="pie-card" id="pieCard">
@@ -315,7 +319,7 @@
             <h3>Summary by salesperson</h3>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Salesperson</th><th>Email</th><th>Active</th><th class="num">Deals</th><th class="num">Owed</th><th class="num">Paid</th><th class="num">Total Commission</th><th class="num">Commission Paid to Agent</th><th class="num">Still Owed to Agent</th></tr></thead>
+                <thead><tr><th>Salesperson</th><th>Email</th><th>Active</th><th class="num">Deals</th><th class="num">Owed</th><th class="num">Paid</th><th class="num">Total Commission</th><th class="num">Commission Paid to Agent</th><th class="num">Net Balance Owed</th></tr></thead>
                 <tbody id="repSummaryBody"></tbody>
               </table>
             </div>
@@ -601,7 +605,7 @@
 
       function statusPill(s) {
         var cls = String(s).toLowerCase();
-        cls = cls === 'paid' ? ' paid' : cls === 'owed' ? ' owed' : (cls === 'partially paid' || cls === 'partial') ? ' partial' : '';
+        cls = cls === 'paid' ? ' paid' : cls === 'overpaid' ? ' overpaid' : cls === 'owed' ? ' owed' : (cls === 'partially paid' || cls === 'partial') ? ' partial' : '';
         return s ? '<span class="pill' + cls + '">' + esc(s) + '</span>' : '';
       }
 
@@ -623,10 +627,39 @@
           $('pendingVal').textContent = money(t.stillOwed) || '$0.00';
         }
         var labels = document.querySelectorAll('.totals .total .lbl');
+        var hasCommission = t.commissionOwed != null;
+        var credit = Math.round((Number(t.overpaymentCredit) || 0) * 100) / 100;
+        var net = hasCommission ? Math.round(((Number(t.commissionOwed) || 0) - (Number(t.paidToAgent) || 0)) * 100) / 100
+          : (Number(isEditor ? t.owed : t.stillOwed) || 0);
+        if (isEditor) $('owedLabel').textContent = 'Net Balance Owed';
+        if (hasCommission) {
+          if (isEditor) $('owedVal').textContent = money(net);
+          else $('pendingVal').textContent = money(net);
+        }
         if (labels.length >= 3) {
           labels[1].textContent = isEditor ? 'Paid' : 'Paid to Agent';
-          labels[2].textContent = isEditor ? 'Total Commission' : 'Still Owed to You';
+          labels[2].textContent = isEditor ? 'Total Commission' : 'Net Balance Owed to You';
         }
+        var note = $('netBalanceNote');
+        var text = '';
+        if (isEditor && t.allSalespeople) {
+          if (credit > 0) text = 'The combined balance includes ' + money(credit) + ' in overpayment credits. See Summary by Salesperson for each salesperson\'s own net balance.';
+        } else if (credit > 0 || net < 0) {
+          text = 'Overpayment credit of ' + money(credit) + ' has been deducted from ' + (isEditor ? "this salesperson's" : 'your') +
+            ' balance. Net balance owed: ' + money(Math.max(0, net)) + '.';
+          if (net < 0) text += ' Remaining credit: ' + money(-net) + '.';
+        }
+        if (net < 0) {
+          if (isEditor) {
+            $('owedLabel').textContent = 'Remaining Credit';
+            $('owedVal').textContent = money(-net);
+          } else {
+            labels[2].textContent = 'Remaining Credit';
+            $('pendingVal').textContent = money(-net);
+          }
+        }
+        note.textContent = text;
+        note.classList.toggle('hidden', !text);
       }
 
       var DEAL_COLS = [
@@ -639,11 +672,15 @@
         { key: 'datePaid', label: 'Date Paid', date: true },
         { key: 'notes', label: 'Notes' },
         { key: 'paidToAgent', label: 'Commission Paid to Agent', money: true },
-        { key: 'stillOwed', label: 'Still Owed to Agent', money: true }
+        { key: 'stillOwed', label: 'Still Owed to Agent', money: true },
+        { key: 'paidVia', label: 'Paid Via' },
+        { key: 'checkNumber', label: 'Check #' }
       ];
 
       function cellHtml(col, d) {
         var v = d[col.key];
+        if (col.key === 'checkNumber' && d.paidVia !== 'Check') return '';
+        if (col.key === 'stillOwed' && Number(v) < 0) return esc(money(-Number(v)) + ' credit');
         if (col.status) return statusPill(v);
         if (col.money) return esc(money(v));
         if (col.num) return num(v);
@@ -691,7 +728,7 @@
         }).join('');
 
         $('dealCards').innerHTML = deals.map(function (d) {
-          var rows = cols.filter(function (c) { return c.key !== 'client' && c.key !== 'status'; })
+          var rows = cols.filter(function (c) { return c.key !== 'client' && c.key !== 'status' && (c.key !== 'checkNumber' || d.paidVia === 'Check'); })
             .map(function (c) { return '<dt>' + esc(c.label) + '</dt><dd>' + (dealCell(c, d) || '&mdash;') + '</dd>'; }).join('');
           return '<div class="deal-card"><div class="top"><span class="client">' + (esc(d.client) || '&mdash;') + '</span>' +
             statusPill(d.status) + '</div><dl>' + rows + '</dl></div>';
@@ -706,12 +743,14 @@
       }
 
       function previewTotals(deals) {
-        var t = { commissionOwed: 0, paidToAgent: 0, stillOwed: 0 };
+        var t = { commissionOwed: 0, paidToAgent: 0, stillOwed: 0, overpaymentCredit: 0 };
         deals.forEach(function (x) {
           t.commissionOwed += Number(x.commission) || 0;
           t.paidToAgent += Number(x.paidToAgent) || 0;
-          t.stillOwed += Number(x.stillOwed) || 0;
+          t.overpaymentCredit += Math.max(0, (Number(x.paidToAgent) || 0) - (Number(x.commission) || 0));
         });
+        t.stillOwed = Math.round((t.commissionOwed - t.paidToAgent) * 100) / 100;
+        t.overpaymentCredit = Math.round(t.overpaymentCredit * 100) / 100;
         return t;
       }
 
@@ -810,12 +849,12 @@
         if (isEditorNow()) {
           var pickE = $('repFilter').value;
           var repsE = (d.reps || []).filter(function (r) { return !pickE || r.name === pickE; });
-          if (!pickE) setTotals(d.totals, true); else setTotals(repsE[0] || { owed: 0, paid: 0, pending: 0 }, true);
+          if (!pickE) setTotals(Object.assign({}, d.totals, { allSalespeople: true }), true); else setTotals(repsE[0] || { owed: 0, paid: 0, pending: 0 }, true);
           $('repSummaryBody').innerHTML = repsE.map(function (r) {
             return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.email) + '</td><td>' + (r.active ? 'Yes' : 'No') + '</td>' +
               '<td class="num">' + num(r.deals) + '</td><td class="num">' + esc(money(r.owed)) + '</td>' +
               '<td class="num">' + esc(money(r.paid)) + '</td><td class="num">' + esc(money(r.pending)) + '</td>' +
-              '<td class="num">' + esc(money(r.paidToAgent)) + '</td><td class="num">' + esc(money(r.stillOwed)) + '</td></tr>';
+              '<td class="num">' + esc(money(r.paidToAgent)) + '</td><td class="num">' + esc(Number(r.stillOwed) < 0 ? money(-Number(r.stillOwed)) + ' credit' : money(r.stillOwed)) + '</td></tr>';
           }).join('') || '<tr><td class="empty" colspan="9">No salespeople.</td></tr>';
           renderEditorDeals();
           renderPie();
@@ -826,7 +865,7 @@
         var deals = (d.deals || []).filter(function (x) { return !pick || x.salesperson === pick; });
 
         if (!pick) {
-          setTotals(d.totals, true);
+          setTotals(Object.assign({}, d.totals, { allSalespeople: true }), true);
         } else {
           var r = reps[0] || { owed: 0, paid: 0, pending: 0 };
           setTotals(r, true);
@@ -836,7 +875,7 @@
           return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.email) + '</td><td>' + (r.active ? 'Yes' : 'No') + '</td>' +
             '<td class="num">' + num(r.deals) + '</td><td class="num">' + esc(money(r.owed)) + '</td>' +
             '<td class="num">' + esc(money(r.paid)) + '</td><td class="num">' + esc(money(r.pending)) + '</td>' +
-            '<td class="num">' + esc(money(r.paidToAgent)) + '</td><td class="num">' + esc(money(r.stillOwed)) + '</td></tr>';
+            '<td class="num">' + esc(money(r.paidToAgent)) + '</td><td class="num">' + esc(Number(r.stillOwed) < 0 ? money(-Number(r.stillOwed)) + ' credit' : money(r.stillOwed)) + '</td></tr>';
         }).join('') || '<tr><td class="empty" colspan="9">No salespeople.</td></tr>';
 
         renderDeals(deals, true);
